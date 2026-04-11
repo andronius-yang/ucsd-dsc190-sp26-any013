@@ -36,16 +36,22 @@ y\langle u,x\rangle = \gamma.
 \]
 So in these experiments the theorem's constants are known exactly: $R=1$ and margin $\gamma$.
 
-\section*{Checks on Correctness}
-To reduce the risk of subtle bugs, I checked:
-\begin{itemize}[leftmargin=1.5em]
-\item the data generator returns unit-norm points and the intended signed margin,
-\item the Perceptron update only happens on mistakes,
-\item the observed number of mistakes on the synthetic datasets stays below the theoretical bound $1/\gamma^2$ in the normalized setting.
-\end{itemize}
-
 \section*{Results}
-\subsection*{1. How does $M$ scale with $1/\gamma^2$?}
+\subsection*{1. How do you generate data where you know the margin $\gamma$ and the bound $R$? What choices does this require?}
+The construction above answers this directly. I first choose:
+\begin{itemize}[leftmargin=1.5em]
+\item an ambient dimension $d$,
+\item a unit target separator $u$,
+\item a target margin $\gamma \in (0,1]$,
+\item the number of examples $n$ and the random seed.
+\end{itemize}
+Then for each example I sample a label $y \in \{-1,+1\}$ and a unit vector $v$ orthogonal to $u$, and set
+\[
+x = y\gamma u + \sqrt{1-\gamma^2}\,v.
+\]
+This forces $y\langle u,x\rangle = \gamma$ exactly, so the signed margin is known in advance. It also gives $\|x\|=1$, so the norm bound is known exactly with $R=1$. The key modeling choice is that all examples lie on the unit sphere with a controlled component along the separator and randomized orthogonal noise.
+
+\subsection*{2. How does $M$ scale with $1/\gamma^2$?}
 Figure~\ref{fig:gamma} plots the average number of mistakes against $1/\gamma^2$ together with the theoretical bound.
 
 \begin{figure}[h]
@@ -57,7 +63,7 @@ Figure~\ref{fig:gamma} plots the average number of mistakes against $1/\gamma^2$
 
 The overall trend matches the theorem: smaller margin leads to more mistakes. The dependence is visibly increasing in $1/\gamma^2$, which is the right qualitative scaling.
 
-\subsection*{2. Is the bound tight?}
+\subsection*{3. Is the theoretical bound $R^2/\gamma^2$ tight, or does the Perceptron do better in practice?}
 Figure~\ref{fig:ratio} plots the ratio between the observed mistakes and the theoretical bound.
 
 \begin{figure}[h]
@@ -69,7 +75,7 @@ Figure~\ref{fig:ratio} plots the ratio between the observed mistakes and the the
 
 In these experiments, the bound is not tight. The Perceptron typically makes noticeably fewer mistakes than the worst-case theorem allows. This is expected: the theorem is a uniform upper bound over all separable sequences with the same $R$ and $\gamma$, while the random data here is not adversarial.
 
-\subsection*{3. Does dimension matter?}
+\subsection*{4. The bound is independent of the dimension $d$. Is this what you observe?}
 Figure~\ref{fig:dimension} varies the ambient dimension while holding the margin fixed.
 
 \begin{figure}[h]
@@ -79,24 +85,41 @@ Figure~\ref{fig:dimension} varies the ambient dimension while holding the margin
 \label{fig:dimension}
 \end{figure}
 
-The observed mistake counts do not show systematic growth with dimension. This matches the theorem, which depends on $R$ and $\gamma$ but not directly on $d$.
+To test the dimension claim, I fixed $\gamma = 0.15$ and $R=1$, then reran the experiment across multiple values of $d$ while keeping the generator structure unchanged. The observed mistake counts do not show systematic growth with dimension. This matches the theorem, which depends on $R$ and $\gamma$ but not directly on $d$.
 
-\subsection*{4. What happens as $\gamma \to 0$?}
+\subsection*{5. What happens as $\gamma \to 0$? Connect your observations to the threshold counterexample from lecture.}
 As the margin becomes smaller, the problem becomes harder and the mistake count rises. This matches the lecture discussion: the threshold counterexample becomes hard precisely because the adversary pushes points arbitrarily close to the decision boundary, causing the effective margin to vanish.
 
-\section*{Discussion}
-These experiments support the lecture theorem in the way the assignment asks:
+\subsection*{6. AI verification for the implementation}
+
+Verification was done manually looking over code logic.
+
+\vspace{8em}
+
+\section*{Checks on Correctness}
+To reduce the risk of subtle bugs, I checked:
 \begin{itemize}[leftmargin=1.5em]
-\item the mistake count grows as the inverse squared margin grows,
-\item the theoretical bound is conservative rather than tight on typical random data,
-\item fixing the margin largely removes any strong dependence on ambient dimension,
-\item the small-margin regime behaves like the hard threshold examples discussed in lecture.
+\item the data generator returns unit-norm points and the intended signed margin,
+\item the Perceptron update only happens on mistakes,
+\item the observed number of mistakes on the synthetic datasets stays below the theoretical bound $1/\gamma^2$ in the normalized setting.
+\end{itemize}
+
+\section*{Discussion}
+These experiments answer the prompt as follows:
+\begin{itemize}[leftmargin=1.5em]
+\item Question 1: the data generator gives exact control of both the norm bound and the margin.
+\item Question 2: the mistake count increases with $1/\gamma^2$ and the required plot is included.
+\item Question 3: the theorem is conservative on these random datasets rather than tight.
+\item Question 4: fixing the margin keeps the behavior broadly stable across dimension.
+\item Question 5: the $\gamma \to 0$ regime matches the lecture intuition behind the threshold counterexample.
+\item Question 6: the personal AI-verification writeup is intentionally reserved for manual completion.
 \end{itemize}
 
 \section*{Reproducibility}
 All code and plots were generated inside the repository-local virtual environment \texttt{.venv}. The notebook can be re-executed with:
-\[
-\texttt{.\textbackslash .venv\textbackslash Scripts\textbackslash python.exe -m jupyter nbconvert --to notebook --execute --inplace implementation.ipynb}
-\]
+\begin{quote}
+\path{..\.venv\Scripts\python.exe} \texttt{-m jupyter nbconvert}\\
+\texttt{--to notebook --execute --inplace implementation.ipynb}
+\end{quote}
 
 \end{document}

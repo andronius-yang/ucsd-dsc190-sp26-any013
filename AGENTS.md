@@ -29,6 +29,15 @@ Before any of these stages begin, read `hw_{x}.pdf`, identify every part of the 
 
 When decomposing the assignment, explicitly identify any portion that should remain manual for the user. Common examples are reflection-heavy sections such as `AI report`, personal process reports, or prompts that require first-person verification of what the user did. These should be flagged as manual even if AI can propose structure.
 
+After decomposition, create an explicit coverage checklist that maps every numbered prompt item to a destination artifact and section. Do not finalize a homework until every prompt item has one of these statuses:
+- fully answered in generated content,
+- intentionally reserved as manual input,
+- not applicable, with a written reason.
+
+This check must be done question-by-question for implementation sections as well as theory sections. Do not collapse multiple experimental questions into one generic discussion if the prompt asks them separately.
+
+Any prompt that asks for personal reflection, first-person process, self-reporting, or AI usage must default to a manual-input section in the final `.tex`, even if it appears inside Part B, Part C, or another technical section rather than a standalone report part.
+
 ## Deliverables
 For theoretical sections, the final source of truth is LaTeX, not Markdown. Produce:
 - `workbook.pdf`, compiled from `workbook.tex`
@@ -40,6 +49,10 @@ The workbook PDF is a tutorial artifact and is not part of the final submission 
 If the assignment contains a manual-only section, `solutions.tex` should still include that section in the correct final location, but it must be left as a clearly marked manual-input block instead of being auto-completed. The generated `.tex` should be otherwise complete, so the only remaining user task is to replace that reserved block with their own writing.
 
 Each homework folder should also contain a one-line completion command for the final submission build after the user fills in the manual block. In practice, provide a small script such as `finalize_submission.ps1` and ensure the command to run it is a single line from the repository root.
+
+Before calling a submission artifact complete, rebuild the LaTeX sources and inspect the resulting output for missing sections, unresolved references such as `??`, figure-number placeholders, or other signs that the compiled PDF does not faithfully reflect the source.
+
+The final verification step must compare the numbered prompts in `hw_{x}.pdf` against the compiled submission PDF itself, not only against the source files. Extract the submission PDF text, check that every numbered prompt is represented in order, and confirm that any manual-only prompts remain clearly marked for user completion.
 
 ## Python Environment
 All Python work for this repository must run inside a repository-local virtual environment at `.venv/`. Create the environment before running notebooks or scripts, and install all required dependencies into that environment instead of relying on system Python. At minimum, this includes the packages needed to execute homework notebooks and generate required figures. If additional dependencies are introduced for a specific homework, record them in the repository so the environment can be recreated reliably.

@@ -9,6 +9,8 @@ $auxPatterns = @("*.aux", "*.log", "*.out", "*.toc", "*.lof", "*.lot", "*.fls", 
 Push-Location $hwDir
 try {
   & $pdflatex -interaction=nonstopmode -halt-on-error "solutions.tex"
+  & $pdflatex -interaction=nonstopmode -halt-on-error "solutions.tex"
+  & $pdflatex -interaction=nonstopmode -halt-on-error "implementation_report.tex"
   & $pdflatex -interaction=nonstopmode -halt-on-error "implementation_report.tex"
   & $pdfunite "solutions.pdf" "implementation_report.pdf" "hw1_submission_bundle.pdf"
 

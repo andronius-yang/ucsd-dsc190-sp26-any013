@@ -1,0 +1,102 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue
+}
+
+\title{HW1 Implementation Report\\Part C: Perceptron Experiments}
+\author{DSC 190 Learning Theory}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section*{Setup}
+I implemented the Perceptron algorithm from lecture in Python and ran experiments on synthetic linearly separable data with known norm bound and known margin. The notebook source is \texttt{implementation.ipynb}.
+
+To control the margin exactly, I fixed a unit separator $u \in \mathbb{R}^d$ and generated labeled points of the form
+\[
+x = y\gamma u + \sqrt{1-\gamma^2}\,v,
+\]
+where $y \in \{-1,+1\}$ and $v$ is a unit vector orthogonal to $u$. This guarantees
+\[
+\|x\| = 1
+\qquad\text{and}\qquad
+y\langle u,x\rangle = \gamma.
+\]
+So in these experiments the theorem's constants are known exactly: $R=1$ and margin $\gamma$.
+
+\section*{Checks on Correctness}
+To reduce the risk of subtle bugs, I checked:
+\begin{itemize}[leftmargin=1.5em]
+\item the data generator returns unit-norm points and the intended signed margin,
+\item the Perceptron update only happens on mistakes,
+\item the observed number of mistakes on the synthetic datasets stays below the theoretical bound $1/\gamma^2$ in the normalized setting.
+\end{itemize}
+
+\section*{Results}
+\subsection*{1. How does $M$ scale with $1/\gamma^2$?}
+Figure~\ref{fig:gamma} plots the average number of mistakes against $1/\gamma^2$ together with the theoretical bound.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.82\linewidth]{figures/mistakes_vs_inv_gamma2.png}
+\caption{Average Perceptron mistakes versus $1/\gamma^2$ for synthetic unit-norm data.}
+\label{fig:gamma}
+\end{figure}
+
+The overall trend matches the theorem: smaller margin leads to more mistakes. The dependence is visibly increasing in $1/\gamma^2$, which is the right qualitative scaling.
+
+\subsection*{2. Is the bound tight?}
+Figure~\ref{fig:ratio} plots the ratio between the observed mistakes and the theoretical bound.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.82\linewidth]{figures/ratio_vs_inv_gamma2.png}
+\caption{Observed mistakes divided by the theoretical bound $1/\gamma^2$.}
+\label{fig:ratio}
+\end{figure}
+
+In these experiments, the bound is not tight. The Perceptron typically makes noticeably fewer mistakes than the worst-case theorem allows. This is expected: the theorem is a uniform upper bound over all separable sequences with the same $R$ and $\gamma$, while the random data here is not adversarial.
+
+\subsection*{3. Does dimension matter?}
+Figure~\ref{fig:dimension} varies the ambient dimension while holding the margin fixed.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.82\linewidth]{figures/mistakes_vs_dimension.png}
+\caption{Average mistakes versus ambient dimension for fixed margin $\gamma$.}
+\label{fig:dimension}
+\end{figure}
+
+The observed mistake counts do not show systematic growth with dimension. This matches the theorem, which depends on $R$ and $\gamma$ but not directly on $d$.
+
+\subsection*{4. What happens as $\gamma \to 0$?}
+As the margin becomes smaller, the problem becomes harder and the mistake count rises. This matches the lecture discussion: the threshold counterexample becomes hard precisely because the adversary pushes points arbitrarily close to the decision boundary, causing the effective margin to vanish.
+
+\section*{Discussion}
+These experiments support the lecture theorem in the way the assignment asks:
+\begin{itemize}[leftmargin=1.5em]
+\item the mistake count grows as the inverse squared margin grows,
+\item the theoretical bound is conservative rather than tight on typical random data,
+\item fixing the margin largely removes any strong dependence on ambient dimension,
+\item the small-margin regime behaves like the hard threshold examples discussed in lecture.
+\end{itemize}
+
+\section*{Reproducibility}
+All code and plots were generated inside the repository-local virtual environment \texttt{.venv}. The notebook can be re-executed with:
+\[
+\texttt{.\textbackslash .venv\textbackslash Scripts\textbackslash python.exe -m jupyter nbconvert --to notebook --execute --inplace implementation.ipynb}
+\]
+
+\end{document}

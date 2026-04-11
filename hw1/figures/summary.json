@@ -1,0 +1,103 @@
+{
+  "generator_stats_example": {
+    "min_signed_margin": 0.2,
+    "max_signed_margin": 0.2,
+    "min_norm": 0.9999999999999998,
+    "max_norm": 1.0
+  },
+  "gamma_experiment": [
+    {
+      "gamma": 0.5,
+      "inv_gamma_sq": 4.0,
+      "mean_mistakes": 2.4166666666666665,
+      "std_mistakes": 0.49300664859163473,
+      "bound": 4.0
+    },
+    {
+      "gamma": 0.35,
+      "inv_gamma_sq": 8.163265306122451,
+      "mean_mistakes": 5.583333333333333,
+      "std_mistakes": 0.4930066485916347,
+      "bound": 8.163265306122451
+    },
+    {
+      "gamma": 0.25,
+      "inv_gamma_sq": 16.0,
+      "mean_mistakes": 10.25,
+      "std_mistakes": 0.7216878364870323,
+      "bound": 16.0
+    },
+    {
+      "gamma": 0.18,
+      "inv_gamma_sq": 30.8641975308642,
+      "mean_mistakes": 19.083333333333332,
+      "std_mistakes": 0.759202798262025,
+      "bound": 30.8641975308642
+    },
+    {
+      "gamma": 0.12,
+      "inv_gamma_sq": 69.44444444444444,
+      "mean_mistakes": 38.666666666666664,
+      "std_mistakes": 1.247219128924647,
+      "bound": 69.44444444444444
+    },
+    {
+      "gamma": 0.08,
+      "inv_gamma_sq": 156.25,
+      "mean_mistakes": 77.91666666666667,
+      "std_mistakes": 2.7826346428439996,
+      "bound": 156.25
+    },
+    {
+      "gamma": 0.05,
+      "inv_gamma_sq": 399.99999999999994,
+      "mean_mistakes": 180.16666666666666,
+      "std_mistakes": 8.19383236885457,
+      "bound": 399.99999999999994
+    }
+  ],
+  "dimension_experiment": [
+    {
+      "dimension": 2,
+      "mean_mistakes": 2.0,
+      "std_mistakes": 0.0,
+      "bound": 44.44444444444444
+    },
+    {
+      "dimension": 5,
+      "mean_mistakes": 21.833333333333332,
+      "std_mistakes": 1.6749792701868151,
+      "bound": 44.44444444444444
+    },
+    {
+      "dimension": 10,
+      "mean_mistakes": 22.666666666666668,
+      "std_mistakes": 2.0138409955990952,
+      "bound": 44.44444444444444
+    },
+    {
+      "dimension": 20,
+      "mean_mistakes": 25.333333333333332,
+      "std_mistakes": 1.247219128924647,
+      "bound": 44.44444444444444
+    },
+    {
+      "dimension": 50,
+      "mean_mistakes": 27.333333333333332,
+      "std_mistakes": 1.3743685418725538,
+      "bound": 44.44444444444444
+    },
+    {
+      "dimension": 100,
+      "mean_mistakes": 25.083333333333332,
+      "std_mistakes": 1.4976833963009524,
+      "bound": 44.44444444444444
+    },
+    {
+      "dimension": 200,
+      "mean_mistakes": 22.0,
+      "std_mistakes": 1.6832508230603465,
+      "bound": 44.44444444444444
+    }
+  ]
+}

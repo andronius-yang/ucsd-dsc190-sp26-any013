@@ -1,0 +1,242 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=MidnightBlue,
+  urlcolor=MidnightBlue
+}
+
+\newtcolorbox{ideaBox}{
+  colback=blue!5!white,
+  colframe=MidnightBlue,
+  title=Big Picture,
+  fonttitle=\bfseries
+}
+
+\newtcolorbox{refBox}{
+  colback=green!5!white,
+  colframe=ForestGreen,
+  title=Lecture Reference,
+  fonttitle=\bfseries
+}
+
+\newtcolorbox{careBox}{
+  colback=yellow!8!white,
+  colframe=Goldenrod,
+  title=Critical Detail,
+  fonttitle=\bfseries
+}
+
+\newtcolorbox{proofBox}{
+  colback=red!4!white,
+  colframe=BrickRed,
+  title=Proof Skeleton,
+  fonttitle=\bfseries
+}
+
+\title{HW1 Workbook\\Annotated Walkthrough for Assignment 1}
+\author{DSC 190 Learning Theory}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section*{Assignment Map}
+The ground-truth prompt in \texttt{hw\_1.pdf} has four parts. Part A is repository setup, Part B is a four-question theory problem on separated thresholds, Part C is an implementation-and-experiments task for Perceptron, and Part D is an AI usage report.
+
+\begin{ideaBox}
+The mathematical core of this homework is the contrast between two ways of controlling an infinite threshold class:
+\begin{itemize}[leftmargin=1.5em]
+\item make it finite by discretization, then use Halving;
+\item keep it continuous but expose geometric structure, then use Perceptron.
+\end{itemize}
+The whole assignment is about seeing why these are different lenses on the same threshold problem.
+\end{ideaBox}
+
+\section*{Part B.1: From Continuous Thresholds to a Finite Class}
+We are given
+\[
+X=[0,1], \qquad Y=\{-1,+1\}, \qquad h_\theta(x)=\operatorname{sign}(x-\theta),
+\]
+with the convention $\operatorname{sign}(z)=+1$ when $z \ge 0$ and $-1$ otherwise. A sequence is $\Delta$-separated threshold-realizable if there exists $\theta^* \in [0,1]$ such that
+\[
+y_t = h_{\theta^*}(x_t)
+\qquad\text{and}\qquad
+|x_t-\theta^*| \ge \Delta
+\]
+for every round $t$.
+
+\begin{refBox}
+Slides 47--48 explain why continuous thresholds are hard in general and why discretization repairs the problem. The homework adds one extra assumption: all examples stay at least $\Delta$ away from the true threshold.
+\end{refBox}
+
+\subsection*{What grid should you choose?}
+Take
+\[
+G = \{0,\Delta,2\Delta,\dots,\lfloor 1/\Delta \rfloor \Delta, 1\}.
+\]
+Then
+\[
+|G| = \lceil 1/\Delta \rceil + 1.
+\]
+
+\begin{careBox}
+Why spacing $\Delta$? Because the separation assumption says that no example lies inside the interval $(\theta^*-\Delta,\theta^*+\Delta)$. So moving the threshold by at most one grid step should not change any label.
+\end{careBox}
+
+\subsection*{Which grid point should realize the data?}
+Choose $\tilde{\theta}$ to be the smallest grid point satisfying $\tilde{\theta} \ge \theta^*$. Then
+\[
+\theta^* \le \tilde{\theta} \le \theta^* + \Delta.
+\]
+
+\begin{proofBox}
+Now split the proof by label.
+\begin{itemize}[leftmargin=1.5em]
+\item If $y_t=-1$, then $x_t<\theta^*$ and the separation condition forces $x_t \le \theta^*-\Delta < \tilde{\theta}$.
+\item If $y_t=+1$, then $x_t \ge \theta^*+\Delta \ge \tilde{\theta}$, and the sign convention gives $h_{\tilde{\theta}}(x_t)=+1$ even in the equality case.
+\end{itemize}
+\end{proofBox}
+
+\subsection*{What does Halving give?}
+Once realizability over the finite class $H_G = \{h_\theta:\theta \in G\}$ is established, Halving makes at most
+\[
+M \le \log_2 |H_G| = \log_2\bigl(\lceil 1/\Delta \rceil + 1\bigr)
+\]
+mistakes. So the order is
+\[
+M \in O(\log(1/\Delta)).
+\]
+
+\section*{Part B.2: A Positive Margin from Separation}
+Now the task is to reinterpret thresholds as linear predictors.
+
+\begin{refBox}
+Slides 45--46 move from thresholds to linear predictors, and Slides 51--55 explain why margin is the relevant complexity measure for Perceptron.
+\end{refBox}
+
+\subsection*{A clean feature map}
+Use
+\[
+\phi(x) = (x,1) \in \mathbb{R}^2.
+\]
+Then choose
+\[
+w^* = (1,-\theta^*)
+\qquad\text{and}\qquad
+u^* = \frac{w^*}{\|w^*\|}.
+\]
+Because
+\[
+\langle w^*, \phi(x) \rangle = x-\theta^*,
+\]
+the sign of the linear score exactly matches the threshold classifier.
+
+\subsection*{Norm bound}
+For every $x \in [0,1]$,
+\[
+\|\phi(x)\| = \sqrt{x^2+1} \le \sqrt{2}.
+\]
+So we may take $R=\sqrt{2}$.
+
+\subsection*{Margin lower bound}
+Since $y_t = \operatorname{sign}(x_t-\theta^*)$ and $|x_t-\theta^*| \ge \Delta$,
+\[
+y_t \langle w^*, \phi(x_t)\rangle = |x_t-\theta^*| \ge \Delta.
+\]
+Normalizing gives
+\[
+y_t \langle u^*, \phi(x_t)\rangle
+  = \frac{|x_t-\theta^*|}{\|w^*\|}
+  \ge \frac{\Delta}{\sqrt{1+(\theta^*)^2}}
+  \ge \frac{\Delta}{\sqrt{2}}.
+\]
+So the margin is at least $\gamma = \Delta/\sqrt{2}$.
+
+\begin{careBox}
+The constant is not the main point. The important fact is that the separation assumption creates a strictly positive margin in a fixed low-dimensional representation.
+\end{careBox}
+
+\subsection*{Perceptron mistake bound}
+By the lecture theorem,
+\[
+M \le \frac{R^2}{\gamma^2}
+  \le \frac{2}{(\Delta/\sqrt{2})^2}
+  = \frac{4}{\Delta^2}.
+\]
+Hence
+\[
+M \in O(1/\Delta^2).
+\]
+
+\section*{Part B.3: Why the Bounds Differ}
+\begin{ideaBox}
+The logarithmic bound counts how many discretized thresholds remain possible. The quadratic bound measures geometric difficulty through margin. These are different complexity measures, so they scale differently with $\Delta$.
+\end{ideaBox}
+
+The impossibility result from lecture does not contradict Part B.1 because the impossibility result is about the full continuous threshold class with no positive separation assumption. Part B.1 changes the problem: it restricts attention to $\Delta$-separated sequences and then explicitly replaces the continuous class by a finite grid.
+
+The Halving argument asks: how many hypotheses survive? The Perceptron argument asks: how large is the margin? The first turns structure into finite cardinality; the second turns structure into geometry.
+
+\section*{Part B.4: Auditing the AI Argument}
+The AI claim in the prompt is mathematically wrong for multiple reasons.
+
+\begin{itemize}[leftmargin=1.5em]
+\item A continuous threshold class does not literally become a finite class of size $O(1/\Delta)$ unless we explicitly discretize it. Separation of the data does not, by itself, change the hypothesis class.
+\item Even after discretization, the $O(\log(1/\Delta))$ guarantee belongs to a specific learner such as Halving on the finite grid. It is not a universal statement about every online learner.
+\item Perceptron is analyzed through the margin theorem, which gives an $O(1/\Delta^2)$-type bound under the chosen linear representation. That bound does not come from class cardinality.
+\end{itemize}
+
+\begin{proofBox}
+A corrected statement is:
+\begin{quote}
+For every $\Delta$-separated threshold-realizable sequence, Halving on the discretized grid class $H_G$ makes at most $\log_2(\lceil 1/\Delta \rceil + 1)$ mistakes.
+\end{quote}
+This is true because the grid argument proves realizability by one hypothesis in a finite class, and Halving applies exactly in that setting.
+\end{proofBox}
+
+\section*{Part C: How to Design the Experiments}
+The implementation section asks for experiments that verify the Perceptron mistake bound empirically.
+
+\subsection*{A data generator with known margin}
+Fix a unit separator $u \in \mathbb{R}^d$. To generate points with norm bound $R=1$ and exact margin $\gamma$, sample labels $y \in \{-1,+1\}$ and construct
+\[
+x = y\gamma u + \sqrt{1-\gamma^2}\,v,
+\]
+where $v$ is a unit vector orthogonal to $u$. Then
+\[
+\|x\|=1
+\qquad\text{and}\qquad
+y\langle u,x\rangle = \gamma.
+\]
+
+\begin{careBox}
+This is better than generating arbitrary random separable data, because here both the norm bound and the margin are known by construction.
+\end{careBox}
+
+\subsection*{What should the experiments show?}
+\begin{itemize}[leftmargin=1.5em]
+\item As $\gamma$ decreases, the mistake count should generally increase.
+\item Plotting mistakes against $1/\gamma^2$ should show the right overall trend, even if the observed mistakes are smaller than the theorem's worst-case bound.
+\item Varying the dimension while holding $\gamma$ and $R$ fixed should show that the behavior does not systematically blow up with dimension.
+\item As $\gamma \to 0$, the experiment should become harder, matching the lecture story that vanishing margin revives the threshold difficulty.
+\end{itemize}
+
+\section*{Part D: AI Usage}
+For the AI report, keep concrete examples. Good examples include:
+\begin{itemize}[leftmargin=1.5em]
+\item an accepted suggestion, such as the feature map $\phi(x)=(x,1)$;
+\item a rejected suggestion, such as the incorrect claim that continuous thresholds ``effectively'' form a finite class without an explicit discretization step;
+\item verification steps for code, such as checking the update rule on hand-constructed examples and confirming that synthetic data really has the intended margin.
+\end{itemize}
+
+\end{document}

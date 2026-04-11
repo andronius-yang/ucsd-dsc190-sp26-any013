@@ -1,0 +1,205 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue
+}
+
+\title{HW1 Submission Writeup\\Parts A, B, and D}
+\author{DSC 190 Learning Theory}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section*{Part A: Repository Setup}
+Repository link:
+
+\url{https://github.com/andronius-yang/ucsd-dsc190-sp26-any013}
+
+The repository contains a root \texttt{README.md}, an \texttt{AGENTS.md} workflow file, and a dedicated \texttt{hw1/} directory for this assignment, as required.
+
+\section*{Part B: Theory Problem}
+Throughout,
+\[
+X=[0,1], \qquad Y=\{-1,+1\}, \qquad h_\theta(x)=\operatorname{sign}(x-\theta),
+\]
+where $\operatorname{sign}(z)=+1$ for $z \ge 0$ and $-1$ for $z<0$.
+
+\subsection*{1. From continuous thresholds to a finite class}
+Let
+\[
+G=\{0,\Delta,2\Delta,\dots,\lfloor 1/\Delta \rfloor \Delta,1\}.
+\]
+Then
+\[
+|G|=\lceil 1/\Delta \rceil + 1.
+\]
+Let $\tilde{\theta}\in G$ be the smallest grid point such that $\tilde{\theta}\ge\theta^*$. Then
+\[
+\theta^* \le \tilde{\theta} \le \theta^*+\Delta.
+\]
+
+We claim that $h_{\tilde{\theta}}(x_t)=y_t$ for every $t$. If $y_t=-1$, then $h_{\theta^*}(x_t)=-1$, so $x_t<\theta^*$. Since $|x_t-\theta^*|\ge\Delta$, we must have
+\[
+x_t \le \theta^*-\Delta < \tilde{\theta},
+\]
+hence $h_{\tilde{\theta}}(x_t)=-1$. If $y_t=+1$, then $x_t\ge\theta^*$ and the separation condition gives
+\[
+x_t \ge \theta^*+\Delta \ge \tilde{\theta}.
+\]
+Because the sign convention assigns $+1$ when the argument is zero, this implies
+\[
+h_{\tilde{\theta}}(x_t)=\operatorname{sign}(x_t-\tilde{\theta})=+1.
+\]
+Therefore the sequence is realizable by the finite class
+\[
+H_G=\{h_\theta:\theta\in G\}.
+\]
+
+Applying Halving to this realizable finite class gives
+\[
+M \le \log_2 |H_G|
+  = \log_2\bigl(\lceil 1/\Delta \rceil + 1\bigr)
+  \in O(\log(1/\Delta)).
+\]
+Thus an explicit learner is Halving over the discretized threshold class $H_G$, and its mistake bound is
+\[
+\boxed{M \le \log_2\bigl(\lceil 1/\Delta \rceil + 1\bigr).}
+\]
+
+\subsection*{2. A positive margin from separation}
+Choose the feature map
+\[
+\phi:[0,1]\to\mathbb{R}^2,
+\qquad
+\phi(x)=(x,1).
+\]
+Let
+\[
+w^*=(1,-\theta^*),
+\qquad
+u^*=\frac{w^*}{\|w^*\|}.
+\]
+Then
+\[
+\langle w^*,\phi(x)\rangle = x-\theta^*,
+\]
+so the linear predictor induced by $u^*$ has the same sign pattern as the threshold $h_{\theta^*}$.
+
+Also, for every $x\in[0,1]$,
+\[
+\|\phi(x)\|=\sqrt{x^2+1}\le\sqrt{2},
+\]
+so we may take
+\[
+R=\sqrt{2}.
+\]
+
+Now, for every round $t$,
+\[
+y_t\langle w^*,\phi(x_t)\rangle
+= y_t(x_t-\theta^*)
+= |x_t-\theta^*|
+\ge \Delta.
+\]
+Therefore
+\[
+y_t\langle u^*,\phi(x_t)\rangle
+= \frac{|x_t-\theta^*|}{\|w^*\|}
+\ge \frac{\Delta}{\sqrt{1+(\theta^*)^2}}
+\ge \frac{\Delta}{\sqrt{2}}.
+\]
+So the sequence is linearly separable with margin at least
+\[
+\gamma \ge \frac{\Delta}{\sqrt{2}}.
+\]
+
+By the Perceptron theorem from lecture,
+\[
+M \le \frac{R^2}{\gamma^2}
+\le \frac{2}{(\Delta/\sqrt{2})^2}
+  = \frac{4}{\Delta^2}.
+\]
+Hence the explicit Perceptron mistake bound is
+\[
+\boxed{M \le 4/\Delta^2,}
+\]
+so the order is $O(1/\Delta^2)$.
+
+\subsection*{3. Comparison and interpretation}
+The continuous-threshold impossibility result from lecture does not contradict Part 1 because Part 1 assumes extra structure. The lecture counterexample exploits points that approach the threshold arbitrarily closely. Here the separation condition forbids that behavior, and Part 1 also replaces the continuous class with an explicit finite discretization.
+
+The two bounds scale differently because they measure different kinds of complexity. The Halving argument measures how many discretized thresholds are possible, so it depends logarithmically on the grid size. The Perceptron argument measures geometric difficulty through the margin. As $\Delta$ decreases, the margin shrinks linearly, and the Perceptron theorem turns that into a quadratic $1/\Delta^2$ dependence. In short, Part 1 is a finite-cardinality argument, while Part 2 is a geometric margin argument.
+
+\subsection*{4. Optional strengthening: audit an AI proof}
+The AI argument has at least two mathematical problems.
+
+\begin{enumerate}[leftmargin=1.5em]
+\item It claims that continuous thresholds ``effectively form'' a class of size $O(1/\Delta)$ without actually defining a finite hypothesis class. Separation of the data does not itself replace the continuous class by a finite one.
+\item It concludes that \emph{any} online learner, including Perceptron, must satisfy an $O(\log(1/\Delta))$ mistake bound. This does not follow. The logarithmic bound comes from applying Halving to a specific discretized finite class, while Perceptron is analyzed via margin and yields an $O(1/\Delta^2)$ bound under the representation from Part 2.
+\end{enumerate}
+
+A corrected true statement is:
+\begin{quote}
+For every $\Delta$-separated threshold-realizable sequence, Halving run on the grid class
+\[
+H_G=\{h_\theta:\theta\in G\}
+\]
+makes at most
+\[
+\log_2\bigl(\lceil 1/\Delta \rceil + 1\bigr)
+\]
+mistakes.
+\end{quote}
+This follows from Part 1, which proves that one hypothesis in the finite grid class realizes the full sequence.
+
+\section*{Part D: AI Usage Report (Manual Input Required)}
+
+\begin{enumerate}[leftmargin=1.5em]
+\item Which parts of the assignment did you use AI for?
+\item Give at least one concrete example of an AI suggestion you accepted and why.
+\item Give at least one concrete example of an AI suggestion you rejected or modified, and why.
+\item How did you verify that the code and results were correct?
+\end{enumerate}
+
+\vspace{1em}
+
+\begin{enumerate}[leftmargin=1.5em]
+\item 
+For part A, the repository structure was manually setup. I initialized the AGENTS.md to be empty initially, then iteratively ineeracted with codex to generate suitable workflows for the project.
+An important aspect of using AI to enhance workflow efficiency is to specificy exactly what the desired input and output is at each step.
+
+I found it rewarding to attempt part B theoretical questions first manually. As such, much of the work is done on paper and scratch.
+I used AI to aid me in citing slide knwoledge and provide critical insights. That is why the workflow primarily creates dissections of lecture slides with regards to the homework questions,
+and then provides an annotated workbook.
+
+I used AI entirely for part C. The justification is mainly due to time concerns. Another main reason is that I wanted to use this class as an experimentation and gateway to write and deploy agents,
+so I wanted to fully automate coding sections to exercise that skill.
+
+The report is ofcourse entirely manually written. The .tex formatting is all done by AI, but instructions were clearly given to save a sport for manual input.
+
+\item Very early on for the theoretical questions in part B, AI suggested a clever way to partition the grid based on the delta, which was a great hint for me to continue on with the rest of the problem. 
+\item During the workflow, the AI initially rushed to complete the entirety of HW1, including the reports, in one go. It even hallucinated "accepts" and "rejects" for questions b/c which I found particularly amusing.
+The issue was resolved and modified after specifing specifically what parts of the report is to be done manual and what parts is to be done automatically.
+\item For the first iteration of my agentic workflow, I verified correctness by specifing in AGENTS.md for there to be a separate, verifier agent whose sole purpose is to verify the correctness.
+I made this decision because I wanted to test the capability of Codex's verification abilities.
+To prevent initial mistakes, I separated the homework task into decomposition of slides, identification of critical hints, and then completion. My belief is that the process of reasoning through the previous tasks should provide the model
+with enough context to complete the questions correctly.
+Ultimately, I gave the answers a final manual inspection before submitting. 
+\end{enumerate}
+
+\vspace{10em}
+
+\section*{Part C Reference}
+The code, plots, and experiment discussion for Part C are provided in the companion implementation report and notebook inside \texttt{hw1/}.
+
+\end{document}
